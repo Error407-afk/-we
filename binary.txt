@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numeral System Explorer</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f4f3ef;
+    color: #1f1f1d;
+    margin: 0;
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+  }
+  .wrap {
+    max-width: 720px;
+    width: 100%;
+  }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+  }
+  p.subtitle {
+    color: #666;
+    font-size: 14px;
+    margin: 0 0 1.5rem;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  select, button, input {
+    font-family: inherit;
+    font-size: 14px;
+    border: 1px solid #d8d6cf;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: #fff;
+  }
+  button {
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover {
+    background: #ececE7;
+  }
+  button:active {
+    transform: scale(0.98);
+  }
+  .spacer { margin-left: auto; }
+  #nibble-wrap {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  .nibble-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid #e5e3dc;
+  }
+  .bits-row {
+    display: flex;
+    gap: 5px;
+  }
+  .bit-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .bit-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    font-size: 16px;
+    font-weight: 600;
+    border: 1.5px solid #d8d6cf;
+    background: #fff;
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+  }
+  .bit-btn:hover {
+    border-color: #b5b3ab;
+  }
+  .place-label {
+    font-size: 10px;
+    color: #999;
+  }
+  .hex-label {
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    color: #555;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #e5e3dc;
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  .card p.label {
+    font-size: 12px;
+    color: #999;
+    margin: 0 0 4px;
+  }
+  .card .value {
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    word-break: break-all;
+    letter-spacing: 0.5px;
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+  #expansion {
+    font-size: 13px;
+    color: #666;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+    text-align: center;
+    word-break: break-word;
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .intro {
+    background: #fff;
+    border: 1px solid #e5e3dc;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #333;
+  }
+  .intro h2 {
+    font-size: 16px;
+    margin: 0 0 0.5rem;
+  }
+  .intro ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+  }
+  .intro li {
+    margin-bottom: 0.4rem;
+  }
+  .intro code {
+    background: #f0efe9;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    font-size: 13px;
+  }
+  .steps {
+    background: #fff;
+    border: 1px solid #e5e3dc;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.5rem;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #333;
+  }
+  .steps h2 {
+    font-size: 16px;
+    margin: 0 0 0.5rem;
+  }
+  .steps ol {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+  }
+  .steps li {
+    margin-bottom: 0.6rem;
+  }
+  #live-example {
+    background: #f7f6f2;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 0.75rem;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+    font-size: 13px;
+    color: #333;
+  }
+  table.reference {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 0.75rem;
+  }
+  table.reference th, table.reference td {
+    border: 1px solid #e5e3dc;
+    padding: 6px 8px;
+    text-align: center;
+    font-family: "SF Mono", Consolas, Menlo, monospace;
+  }
+  table.reference th {
+    background: #f7f6f2;
+    font-family: inherit;
+    font-weight: 600;
+    color: #555;
+  }
+  details.reference-wrap {
+    margin-top: 1.5rem;
+  }
+  details.reference-wrap summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 4px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Numeral system explorer</h1>
+  <p class="subtitle">Toggle bits or type a value to see it translated across binary, decimal, hex, and octal.</p>
+
+  <div class="intro">
+    <h2>What is a numeral system?</h2>
+    <p>A numeral system is just a way of writing numbers using a fixed set of symbols. What makes systems different is the <strong>base</strong> — how many symbols it uses before it has to add a new digit position.</p>
+    <ul>
+      <li><strong>Decimal (base 10)</strong> — the one you already know. Digits <code>0-9</code>. After 9, you carry over: 9 → 10.</li>
+      <li><strong>Binary (base 2)</strong> — only <code>0</code> and <code>1</code>. After 1, it already carries: 1 → 10 (which is "two", not "ten"!).</li>
+      <li><strong>Octal (base 8)</strong> — digits <code>0-7</code>. After 7, it carries: 7 → 10.</li>
+      <li><strong>Hexadecimal (base 16)</strong> — digits <code>0-9</code> then letters <code>A-F</code> for 10-15. After F, it carries: F → 10.</li>
+    </ul>
+    <p>Every position in a number is worth a <strong>power of the base</strong>. In decimal, the digit "3" in "300" is worth 3 × 10² because it's two places from the right. The exact same idea applies in every base — just swap 10 for 2, 8, or 16.</p>
+  </div>
+
+  <div class="controls">
+    <label for="width-select">Bit width</label>
+    <select id="width-select">
+      <option value="2">2 bits</option>
+      <option value="4">4 bits</option>
+      <option value="8" selected>8 bits</option>
+      <option value="16">16 bits</option>
+    </select>
+    <div class="spacer"></div>
+    <button id="clear-btn">Clear all</button>
+    <button id="fill-btn">Set all to 1</button>
+  </div>
+
+  <div id="nibble-wrap"></div>
+
+  <div class="cards">
+    <div class="card">
+      <p class="label">Binary · base 2</p>
+      <p class="value" id="out-bin">00000000</p>
+    </div>
+    <div class="card">
+      <p class="label">Decimal · base 10</p>
+      <input class="value" id="in-dec" type="number" min="0" value="0" />
+    </div>
+    <div class="card">
+      <p class="label">Hexadecimal · base 16</p>
+      <input class="value" id="in-hex" type="text" value="00" style="text-transform: uppercase;" />
+    </div>
+    <div class="card">
+      <p class="label">Octal · base 8</p>
+      <p class="value" id="out-oct">0</p>
+    </div>
+  </div>
+
+  <div id="expansion"></div>
+
+  <div class="actions">
+    <button onclick="value=0;buildGrids();update();">Reset to zero</button>
+  </div>
+
+  <div class="steps">
+    <h2>How to read this tool</h2>
+    <ol>
+      <li>Each little square button is one <strong>bit</strong>. A bit can only be 0 (off) or 1 (on) — nothing else.</li>
+      <li>The small label under each bit, like <code>2^3</code>, is that bit's <strong>place value</strong>. The rightmost bit is always <code>2^0</code> (worth 1), and each step left doubles the value: 1, 2, 4, 8, 16, 32...</li>
+      <li>Click a bit to turn it on. Only the bits that are "on" get added together — that sum is the decimal number. The line under the buttons spells out the addition for you.</li>
+      <li>Every 4 bits are grouped into one colored card because <strong>4 bits always convert to exactly 1 hex digit</strong> (since 2⁴ = 16, and hex has 16 symbols). The "hex" label under each group shows that digit directly.</li>
+      <li>Try the decimal and hex boxes too — type a number in either one and watch the matching bits light up automatically.</li>
+    </ol>
+    <p id="live-example"></p>
+  </div>
+
+  <details class="reference-wrap">
+    <summary>Quick reference: the numbers 0-15 in every base</summary>
+    <table class="reference">
+      <thead>
+        <tr><th>Decimal</th><th>Binary (4-bit)</th><th>Octal</th><th>Hex</th></tr>
+      </thead>
+      <tbody id="reference-body"></tbody>
+    </table>
+  </details>
+</div>
+
+<script>
+const ramps = [
+  { bg: '#E6F1FB', border: '#185FA5', text: '#0C447C' },
+  { bg: '#E1F5EE', border: '#0F6E56', text: '#085041' },
+  { bg: '#FAECE7', border: '#993C1D', text: '#712B13' },
+  { bg: '#EEEDFE', border: '#534AB7', text: '#3C3489' }
+];
+
+let width = 8;
+let value = 0;
+
+function hexDigit(n) {
+  return n.toString(16).toUpperCase();
+}
+
+function nibbleCount() {
+  return Math.ceil(width / 4);
+}
+
+function buildGrids() {
+  const wrap = document.getElementById('nibble-wrap');
+  wrap.innerHTML = '';
+  const nCount = nibbleCount();
+
+  for (let n = nCount - 1; n >= 0; n--) {
+    const startBit = n * 4;
+    const bitsInGroup = Math.min(4, width - startBit);
+    const ramp = ramps[n % ramps.length];
+
+    const col = document.createElement('div');
+    col.className = 'nibble-card';
+
+    const bitsRow = document.createElement('div');
+    bitsRow.className = 'bits-row';
+
+    for (let i = startBit + bitsInGroup - 1; i >= startBit; i--) {
+      const cell = document.createElement('div');
+      cell.className = 'bit-cell';
+
+      const bit = document.createElement('button');
+      bit.className = 'bit-btn';
+      bit.dataset.pos = i;
+      bit.dataset.rampIndex = n % ramps.length;
+      bit.addEventListener('click', () => {
+        value = value ^ (1 << i);
+        update();
+      });
+
+      const place = document.createElement('div');
+      place.className = 'place-label';
+      place.textContent = '2^' + i;
+
+      cell.appendChild(bit);
+      cell.appendChild(place);
+      bitsRow.appendChild(cell);
+    }
+
+    const hexLabel = document.createElement('div');
+    hexLabel.className = 'hex-label';
+    hexLabel.dataset.nibbleLabel = n;
+    hexLabel.textContent = 'hex 0';
+
+    col.appendChild(bitsRow);
+    if (bitsInGroup === 4) col.appendChild(hexLabel);
+    wrap.appendChild(col);
+  }
+}
+
+function update(source) {
+  const max = Math.pow(2, width) - 1;
+  value = Math.max(0, Math.min(value, max));
+
+  const bin = value.toString(2).padStart(width, '0');
+  document.querySelectorAll('[data-pos]').forEach(btn => {
+    const pos = parseInt(btn.dataset.pos, 10);
+    const isOn = (value >> pos) & 1;
+    btn.textContent = isOn ? '1' : '0';
+    const ramp = ramps[parseInt(btn.dataset.rampIndex, 10)];
+    if (isOn) {
+      btn.style.background = ramp.bg;
+      btn.style.color = ramp.text;
+      btn.style.borderColor = ramp.border;
+    } else {
+      btn.style.background = '#fff';
+      btn.style.color = '#1f1f1d';
+      btn.style.borderColor = '#d8d6cf';
+    }
+  });
+
+  const nCount = nibbleCount();
+  for (let n = 0; n < nCount; n++) {
+    const startBit = n * 4;
+    const bitsInGroup = Math.min(4, width - startBit);
+    if (bitsInGroup === 4) {
+      const nibbleVal = (value >> startBit) & 0xF;
+      const label = document.querySelector('[data-nibble-label="' + n + '"]');
+      if (label) label.textContent = 'hex ' + hexDigit(nibbleVal);
+    }
+  }
+
+  document.getElementById('out-bin').textContent = bin;
+  document.getElementById('out-oct').textContent = value.toString(8);
+  if (source !== 'dec') document.getElementById('in-dec').value = value;
+  if (source !== 'hex') document.getElementById('in-hex').value = hexDigit(value).padStart(Math.ceil(width / 4), '0');
+
+  const setBits = [];
+  for (let i = width - 1; i >= 0; i--) {
+    if ((value >> i) & 1) setBits.push('2^' + i);
+  }
+  const expansion = setBits.length
+    ? setBits.join(' + ') + ' = ' + value
+    : '0 = ' + value;
+  document.getElementById('expansion').textContent = expansion;
+}
+
+document.getElementById('width-select').addEventListener('change', (e) => {
+  width = parseInt(e.target.value, 10);
+  const max = Math.pow(2, width) - 1;
+  value = Math.min(value, max);
+  buildGrids();
+  update();
+});
+
+document.getElementById('clear-btn').addEventListener('click', () => {
+  value = 0;
+  update();
+});
+
+document.getElementById('fill-btn').addEventListener('click', () => {
+  value = Math.pow(2, width) - 1;
+  update();
+});
+
+document.getElementById('in-dec').addEventListener('input', (e) => {
+  const v = parseInt(e.target.value, 10);
+  value = isNaN(v) ? 0 : v;
+  update('dec');
+});
+
+document.getElementById('in-hex').addEventListener('input', (e) => {
+  const v = parseInt(e.target.value, 16);
+  value = isNaN(v) ? 0 : v;
+  update('hex');
+});
+
+function buildReferenceTable() {
+  const body = document.getElementById('reference-body');
+  body.innerHTML = '';
+  for (let i = 0; i <= 15; i++) {
+    const row = document.createElement('tr');
+    row.innerHTML = '<td>' + i + '</td><td>' + i.toString(2).padStart(4, '0') + '</td><td>' + i.toString(8) + '</td><td>' + hexDigit(i) + '</td>';
+    body.appendChild(row);
+  }
+}
+
+function updateLiveExample() {
+  const el = document.getElementById('live-example');
+  const bin = value.toString(2).padStart(width, '0');
+  el.textContent = 'Right now: binary ' + bin + ' means decimal ' + value + ', which is hex ' + hexDigit(value) + ' and octal ' + value.toString(8) + '.';
+}
+
+const originalUpdate = update;
+update = function(source) {
+  originalUpdate(source);
+  updateLiveExample();
+};
+
+buildReferenceTable();
+buildGrids();
+update();
+</script>
+</body>
+</html>
