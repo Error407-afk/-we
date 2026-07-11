@@ -285,7 +285,7 @@
     </div>
     <div class="card">
       <p class="label">Octal · base 8</p>
-      <p class="value" id="out-oct">0</p>
+      <input class="value" id="in-oct" type="text" value="0" />
     </div>
   </div>
 
@@ -302,12 +302,12 @@
       <li>The small label under each bit, like <code>2^3</code>, is that bit's <strong>place value</strong>. The rightmost bit is always <code>2^0</code> (worth 1), and each step left doubles the value: 1, 2, 4, 8, 16, 32...</li>
       <li>Click a bit to turn it on. Only the bits that are "on" get added together — that sum is the decimal number. The line under the buttons spells out the addition for you.</li>
       <li>Every 4 bits are grouped into one colored card because <strong>4 bits always convert to exactly 1 hex digit</strong> (since 2⁴ = 16, and hex has 16 symbols). The "hex" label under each group shows that digit directly.</li>
-      <li>Try the decimal and hex boxes too — type a number in either one and watch the matching bits light up automatically.</li>
+      <li>Try the decimal, hex, and octal boxes too — type a number in any one and watch the matching bits light up automatically.</li>
     </ol>
     <p id="live-example"></p>
   </div>
 
-  <details class="reference-wrap">
+  <details class="reference-wrap" open>
     <summary>Quick reference: the numbers 0-15 in every base</summary>
     <table class="reference">
       <thead>
@@ -419,9 +419,9 @@ function update(source) {
   }
 
   document.getElementById('out-bin').textContent = bin;
-  document.getElementById('out-oct').textContent = value.toString(8);
   if (source !== 'dec') document.getElementById('in-dec').value = value;
   if (source !== 'hex') document.getElementById('in-hex').value = hexDigit(value).padStart(Math.ceil(width / 4), '0');
+  if (source !== 'oct') document.getElementById('in-oct').value = value.toString(8);
 
   const setBits = [];
   for (let i = width - 1; i >= 0; i--) {
@@ -461,6 +461,12 @@ document.getElementById('in-hex').addEventListener('input', (e) => {
   const v = parseInt(e.target.value, 16);
   value = isNaN(v) ? 0 : v;
   update('hex');
+});
+
+document.getElementById('in-oct').addEventListener('input', (e) => {
+  const v = parseInt(e.target.value, 8);
+  value = isNaN(v) ? 0 : v;
+  update('oct');
 });
 
 function buildReferenceTable() {
